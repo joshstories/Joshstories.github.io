@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111214">
+<title>TV-Fernbedienung</title>
+<style>
+  :root {
+    --bg: #111214; --body: #1c1d21; --btn: #2a2c31; --btn-hi: #3a3d44;
+    --text: #e9eaee; --muted: #8b8f98; --accent: #4d8dff; --red: #e5484d; --green: #30a46c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 12px 24px; }
+  .remote { width: 100%; max-width: 360px; background: var(--body); border-radius: 36px;
+    padding: 20px 18px 28px; display: flex; flex-direction: column; gap: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.an { background: var(--green); } .dot.aus { background: var(--red); }
+  button { font: inherit; color: var(--text); background: var(--btn); border: 0; border-radius: 16px;
+    min-height: 52px; font-size: 15px; cursor: pointer; user-select: none; -webkit-user-select: none;
+    touch-action: manipulation; transition: background .08s, transform .08s; }
+  button:active, button.druck { background: var(--btn-hi); transform: scale(.96); }
+  .power { width: 56px; height: 56px; min-height: 0; border-radius: 50%; background: var(--red); font-size: 24px; }
+  .row { display: grid; gap: 10px; }
+  .r3 { grid-template-columns: repeat(3, 1fr); }
+  .r2 { grid-template-columns: repeat(2, 1fr); }
+  .dpad { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 72px);
+    gap: 6px; width: 240px; margin: 0 auto; }
+  .dpad button { font-size: 22px; border-radius: 18px; }
+  .dpad .ok { background: var(--accent); font-weight: 600; font-size: 17px; border-radius: 50%; }
+  .rocker { display: grid; grid-template-rows: 60px 34px 60px; gap: 4px; text-align: center; }
+  .rocker span { font-size: 12px; color: var(--muted); align-self: center; letter-spacing: .05em; }
+  .rocker button { font-size: 24px; }
+  .mid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: center; }
+  .mid .center { display: flex; flex-direction: column; gap: 10px; }
+  .ziffern { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ziffern.offen { display: grid; }
+  .ziffern button { font-size: 20px; }
+  .toggle { background: transparent; color: var(--muted); min-height: 36px; font-size: 14px; }
+  .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
+  .meldung.sichtbar { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="remote">
+  <div class="top">
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Prüfe …</span></div>
+    <button class="power" id="power" aria-label="Ein/Aus">⏻</button>
+  </div>
+
+  <div class="row r3">
+    <button data-k="KEY_SOURCE">Quelle</button>
+    <button data-k="KEY_HOME">Home</button>
+    <button data-k="KEY_MENU">Menü</button>
+  </div>
+
+  <div class="dpad">
+    <span></span><button data-k="KEY_UP" data-wdh aria-label="Hoch">▲</button><span></span>
+    <button data-k="KEY_LEFT" data-wdh aria-label="Links">◀</button>
+    <button data-k="KEY_ENTER" class="ok">OK</button>
+    <button data-k="KEY_RIGHT" data-wdh aria-label="Rechts">▶</button>
+    <span></span><button data-k="KEY_DOWN" data-wdh aria-label="Runter">▼</button><span></span>
+  </div>
+
+  <div class="row r2">
+    <button data-k="KEY_RETURN">↩ Zurück</button>
+    <button data-k="KEY_EXIT">Beenden</button>
+  </div>
+
+  <div class="mid">
+    <div class="rocker">
+      <button data-k="KEY_VOLUP" data-wdh aria-label="Lauter">+</button>
+      <span>LAUT</span>
+      <button data-k="KEY_VOLDOWN" data-wdh aria-label="Leiser">−</button>
+    </div>
+    <div class="center">
+      <button data-k="KEY_MUTE">🔇 Stumm</button>
+      <button data-k="KEY_GUIDE">Guide</button>
+      <button data-k="KEY_INFO">Info</button>
+    </div>
+    <div class="rocker">
+      <button data-k="KEY_CHUP" data-wdh aria-label="Kanal hoch">⌃</button>
+      <span>KANAL</span>
+      <button data-k="KEY_CHDOWN" data-wdh aria-label="Kanal runter">⌄</button>
+    </div>
+  </div>
+
+  <div class="row r3">
+    <button data-k="KEY_REWIND" aria-label="Zurückspulen">⏪</button>
+    <button data-k="KEY_PLAY" aria-label="Abspielen">▶︎</button>
+    <button data-k="KEY_FF" aria-label="Vorspulen">⏩</button>
+    <button data-k="KEY_PAUSE" aria-label="Pause">⏸</button>
+    <button data-k="KEY_STOP" aria-label="Stopp">⏹</button>
+    <button data-k="KEY_PRECH">Vorh. Kanal</button>
+  </div>
+
+  <button class="toggle" id="zifToggle">Zahlen ▾</button>
+  <div class="ziffern" id="ziffern">
+    <button data-k="KEY_1">1</button><button data-k="KEY_2">2</button><button data-k="KEY_3">3</button>
+    <button data-k="KEY_4">4</button><button data-k="KEY_5">5</button><button data-k="KEY_6">6</button>
+    <button data-k="KEY_7">7</button><button data-k="KEY_8">8</button><button data-k="KEY_9">9</button>
+    <span></span><button data-k="KEY_0">0</button><span></span>
+  </div>
+</div>
+<div class="meldung" id="meldung"></div>
+
+<script>
+  let istAn = null;
+  const meldungEl = document.getElementById('meldung');
+  let meldungTimer;
+  function meldung(text) {
+    meldungEl.textContent = text;
+    meldungEl.classList.add('sichtbar');
+    clearTimeout(meldungTimer);
+    meldungTimer = setTimeout(() => meldungEl.classList.remove('sichtbar'), 2500);
+  }
+
+  async function sende(key) {
+    if (navigator.vibrate) navigator.vibrate(15);
+    try {
+      const r = await fetch('/taste?k=' + encodeURIComponent(key), { method: 'POST' });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); meldung(d.fehler || 'Fehler'); }
+    } catch { meldung('Keine Verbindung zum Computer'); }
+  }
+
+  // Tasten: kurz tippen = einmal, gedrückt halten = wiederholen (bei Lautstärke, Pfeilen, Kanal)
+  document.querySelectorAll('button[data-k]').forEach(btn => {
+    const key = btn.dataset.k;
+    const wdh = btn.hasAttribute('data-wdh');
+    let start, intervall;
+    const stopp = () => { clearTimeout(start); clearInterval(intervall); btn.classList.remove('druck'); };
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      btn.classList.add('druck');
+      sende(key);
+      if (wdh) start = setTimeout(() => { intervall = setInterval(() => sende(key), 180); }, 450);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stopp));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
+
+  // Ein/Aus: wenn aus → Wake-on-LAN, wenn an → Power-Taste
+  document.getElementById('power').addEventListener('click', async () => {
+    if (navigator.vibrate) navigator.vibrate(30);
+    if (istAn) { await sende('KEY_POWER'); meldung('Schalte aus …'); setTimeout(pruefe, 4000); return; }
+    try {
+      const r = await fetch('/einschalten', { method: 'POST' });
+      const d = await r.json().catch(() => ({}));
+      meldung(r.ok ? 'Einschaltsignal gesendet …' : (d.fehler || 'Fehler'));
+      setTimeout(pruefe, 6000);
+      setTimeout(pruefe, 12000);
+    } catch { meldung('Keine Verbindung zum Computer'); }
+  });
+
+  document.getElementById('zifToggle').addEventListener('click', e => {
+    const z = document.getElementById('ziffern');
+    z.classList.toggle('offen');
+    e.target.textContent = z.classList.contains('offen') ? 'Zahlen ▴' : 'Zahlen ▾';
+  });
+
+  async function pruefe() {
+    const dot = document.getElementById('dot'), txt = document.getElementById('statusText');
+    try {
+      const d = await (await fetch('/status')).json();
+      istAn = d.an;
+      dot.className = 'dot ' + (d.an ? 'an' : 'aus');
+      txt.textContent = (d.name || 'Fernseher') + (d.an ? ' · an' : ' · aus');
+    } catch {
+      istAn = null; dot.className = 'dot'; txt.textContent = 'Computer nicht erreichbar';
+    }
+  }
+  pruefe();
+  setInterval(pruefe, 10000);
+</script>
+</body>
+</html>
