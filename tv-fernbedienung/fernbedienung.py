@@ -28,6 +28,14 @@ APP_NAME = "Fernbedienung"
 
 ERLAUBTE_TASTEN = re.compile(r"^KEY_[A-Z0-9_]{1,30}$")
 
+# App-IDs für Samsung Tizen (2016). Lassen sich in config.json unter "apps" überschreiben.
+STANDARD_APPS = {
+    "netflix": "11101200001",
+    "youtube": "111299001912",
+    "prime": "3201512006785",
+    "disney": "3201901017640",
+}
+
 
 # --------------------------------------------------------------------------
 # Konfiguration & Suche nach dem Fernseher
@@ -234,6 +242,25 @@ class SamsungTV:
         except OSError:
             pass
 
+    def app_starten(self, app_id):
+        """Startet eine App: erst über die REST-Schnittstelle, sonst über die WebSocket-Verbindung."""
+        try:
+            req = urllib.request.Request(
+                f"http://{self.ip}:{TV_PORT}/api/v2/applications/{app_id}", data=b"", method="POST")
+            with urllib.request.urlopen(req, timeout=4) as r:
+                if r.status in (200, 201):
+                    return
+        except Exception:
+            pass
+        self._senden(json.dumps({
+            "method": "ms.channel.emit",
+            "params": {
+                "event": "ed.apps.launch",
+                "to": "host",
+                "data": {"appId": app_id, "action_type": "DEEP_LINK"},
+            },
+        }).encode())
+
     def taste(self, key):
         befehl = json.dumps({
             "method": "ms.remote.control",
@@ -244,6 +271,9 @@ class SamsungTV:
                 "TypeOfRemote": "SendRemoteKey",
             },
         }).encode()
+        self._senden(befehl)
+
+    def _senden(self, befehl):
         for versuch in range(2):
             with self.lock:
                 try:
@@ -303,6 +333,16 @@ def starte_server(cfg):
                     return self._antwort(400, {"fehler": "ungültige Taste"})
                 try:
                     tv.taste(key)
+                    self._antwort(200, {"ok": True})
+                except Exception as e:
+                    self._antwort(502, {"fehler": f"Fernseher nicht erreichbar ({e})"})
+            elif url.path == "/app":
+                name = parse_qs(url.query).get("name", [""])[0]
+                apps = {**STANDARD_APPS, **cfg.get("apps", {})}
+                if name not in apps:
+                    return self._antwort(400, {"fehler": "unbekannte App"})
+                try:
+                    tv.app_starten(apps[name])
                     self._antwort(200, {"ok": True})
                 except Exception as e:
                     self._antwort(502, {"fehler": f"Fernseher nicht erreichbar ({e})"})

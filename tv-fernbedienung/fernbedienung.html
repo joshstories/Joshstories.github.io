@@ -44,6 +44,14 @@
   .ziffern.offen { display: grid; }
   .ziffern button { font-size: 20px; }
   .toggle { background: transparent; color: var(--muted); min-height: 36px; font-size: 14px; }
+  .apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .apps button { font-weight: 700; letter-spacing: .01em; }
+  .app-netflix { background: #e50914; color: #fff; }
+  .app-youtube { background: #ff0033; color: #fff; }
+  .app-prime { background: #00a8e1; color: #fff; }
+  .app-disney { background: #0b1d5e; color: #fff; }
+  .app-hdmi { grid-column: 1 / -1; }
+  .apps button:active, .apps button.druck { filter: brightness(1.25); }
   .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
     background: #333; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px;
     opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
@@ -55,6 +63,14 @@
   <div class="top">
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Prüfe …</span></div>
     <button class="power" id="power" aria-label="Ein/Aus">⏻</button>
+  </div>
+
+  <div class="apps">
+    <button class="app-netflix" data-app="netflix">NETFLIX</button>
+    <button class="app-youtube" data-app="youtube">▶ YouTube</button>
+    <button class="app-prime" data-app="prime">prime video</button>
+    <button class="app-disney" data-app="disney">Disney+</button>
+    <button class="app-hdmi" data-k="KEY_HDMI1">HDMI 1</button>
   </div>
 
   <div class="row r3">
@@ -146,6 +162,18 @@
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stopp));
     btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
+
+  // App-Buttons
+  document.querySelectorAll('button[data-app]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (navigator.vibrate) navigator.vibrate(20);
+      try {
+        const r = await fetch('/app?name=' + encodeURIComponent(btn.dataset.app), { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        meldung(r.ok ? btn.textContent.trim() + ' wird gestartet …' : (d.fehler || 'Fehler'));
+      } catch { meldung('Keine Verbindung zum Computer'); }
+    });
   });
 
   // Ein/Aus: wenn aus → Wake-on-LAN, wenn an → Power-Taste

@@ -34,4 +34,8 @@ Tipp fürs Handy: Seite öffnen → Teilen → **„Zum Home-Bildschirm“**. Da
 - Lauter, leiser, Pfeiltasten und Kanal: **gedrückt halten** wiederholt die Taste.
 - Falls die Windows-Firewall fragt, auf **„Zugriff zulassen“** (privates Netzwerk) klicken,
   sonst klappt es vom Handy nicht.
+- **App-Buttons** (Netflix, YouTube, Prime Video, Disney+): Die App muss auf dem Fernseher installiert sein.
+  Startet eine App nicht, kann ihre ID in `config.json` geändert werden, z. B.
+  `"apps": {"netflix": "3201907018807"}`.
+- **HDMI 1** schaltet direkt auf den ersten HDMI-Eingang.
 - Neuen Fernseher einrichten: Datei `config.json` löschen oder mit `--neu` starten.
