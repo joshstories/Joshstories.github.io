@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "a playable game of Klondike solitaire: 7 columns, stock, waste, 4 foundations, undo, new game", "asked": "", "theme": true, "build": "pet",
+"things": ["playing cards", "green felt table", "card backs", "suits", "fanned columns", "foundation piles"],
+"ideas": [
+{"name": "Green felt", "body": "flat white cards on deep green cloth, blue backs", "holds": "columns are the 7 piles, thin blue strips are the covered cards", "detail": "no texture, no court figures", "own": true, "ground": "#0E5A3E, #FFFFFF, #C4262E, #1B2A4A, dark #0A3526", "type": "rounded", "rows": "each card a white strip with rank and suit", "fit": 5, "calm": false},
+{"name": "Suit tiles", "body": "one tile for each pile, colored by suit", "holds": "tile color is the suit, number is the rank", "detail": "no card outline", "own": false, "ground": "#10243F, #F2F5FA, #E5484D, #4C8DFF, dark #0B1626", "type": "rounded", "rows": "tiles in a grid", "fit": 3, "calm": false},
+{"name": "Four towers", "body": "4 suit towers that rise from ace to king", "holds": "tower height is the foundation", "detail": "columns shown as last cards only", "own": false, "ground": "#7A1420, #FFFFFF, #F4C95D, dark #4A0C14", "type": "default", "rows": "short card row under the towers", "fit": 3, "calm": false},
+{"name": "White table", "body": "white ground, cards as gray outlines, red for hearts and diamonds", "holds": "columns are the piles", "detail": "no backs, only a count", "own": false, "ground": "#FFFFFF, #14171C, #D02B35, #E9ECF2, dark #121419", "type": "default", "rows": "plain rank and suit lines", "fit": 4, "calm": true}
+]}
