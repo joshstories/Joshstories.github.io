@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "the weather now where the person is: temperature, condition, high and low, rain chance, next hours, next days", "asked": "dark, black color tone", "theme": true, "build": "weather",
+"things": ["night sky", "sun", "cloud", "rain drops", "thermometer", "horizon"],
+"ideas": [
+{"name": "Black sky", "body": "pure black ground, one large flat weather sign in its own colors", "holds": "the sign shows the condition, the number the temperature, a warm line the next hours", "detail": "no scene, no glow", "own": true, "ground": "#000000, #FFFFFF, #FFC53D, #5AB8FF, dark #000000", "type": "rounded", "rows": "day, sign, rain chance, low and high on one shared scale", "fit": 5, "calm": false},
+{"name": "Temperature line", "body": "black ground, one amber line of the day from edge to edge", "holds": "line height is the temperature of each hour", "detail": "no signs but the current one", "own": false, "ground": "#0A0A0B, #F5F5F5, #FF9F45, dark #0A0A0B", "type": "default", "rows": "hour under the line", "fit": 4, "calm": false},
+{"name": "Rain columns", "body": "black ground, blue columns that grow with the rain chance", "holds": "column height is the rain chance", "detail": "temperature as plain number", "own": true, "ground": "#050607, #EAF4FF, #3FA9FF, dark #050607", "type": "rounded", "rows": "one column for each hour", "fit": 3, "calm": false},
+{"name": "Quiet black card", "body": "near black card, white and gray text, one blue accent", "holds": "type size gives the order", "detail": "no motif", "own": false, "ground": "#0E0E10, #F2F2F2, #6FB7FF, dark #0E0E10", "type": "default", "rows": "plain lines with values at the right", "fit": 4, "calm": true}
+]}
